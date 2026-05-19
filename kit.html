@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Meril M1 — A camera that grows with you</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="camera.css" />
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="three-scene.js"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+
+// ─────────────────────────────────────────────────────────────
+// tweaks-panel.jsx (inlined)
+// ─────────────────────────────────────────────────────────────
+
+const __TWEAKS_STYLE = `
+  .twk-panel{position:fixed;right:16px;bottom:16px;z-index:2147483646;width:280px;
+    max-height:calc(100vh - 32px);display:flex;flex-direction:column;
+    transform:scale(var(--dc-inv-zoom,1));transform-origin:bottom right;
+    background:rgba(250,249,247,.78);color:#29261b;
+    -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+    border:.5px solid rgba(255,255,255,.6);border-radius:14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 12px 40px rgba(0,0,0,.18);
+    font:11.5px/1.4 ui-sans-serif,system-ui,-apple-system,sans-serif;overflow:hidden}
+  .twk-hd{display:flex;align-items:center;justify-content:space-between;
+    padding:10px 8px 10px 14px;cursor:move;user-select:none}
+  .twk-hd b{font-size:12px;font-weight:600;letter-spacing:.01em}
+  .twk-x{appearance:none;border:0;background:transparent;color:rgba(41,38,27,.55);
+    width:22px;height:22px;border-radius:6px;cursor:default;font-size:13px;line-height:1}
+  .twk-x:hover{background:rgba(0,0,0,.06);color:#29261b}
+  .twk-body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;
+    overflow-y:auto;overflow-x:hidden;min-height:0;
+    scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.15) transparent}
+  .twk-body::-webkit-scrollbar{width:8px}
+  .twk-body::-webkit-scrollbar-track{background:transparent;margin:2px}
+  .twk-body::-webkit-scrollbar-thumb{background:rgba(0,0,0,.15);border-radius:4px;
+    border:2px solid transparent;background-clip:content-box}
+  .twk-body::-webkit-scrollbar-thumb:hover{background:rgba(0,0,0,.25);
+    border:2px solid transparent;background-clip:content-box}
+  .twk-row{display:flex;flex-direction:column;gap:5px}
+  .twk-row-h{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+  .twk-lbl{display:flex;justify-content:space-between;align-items:baseline;
+    color:rgba(41,38,27,.72)}
+  .twk-lbl>span:first-child{font-weight:500}
+  .twk-val{color:rgba(41,38,27,.5);font-variant-numeric:tabular-nums}
+
+  .twk-sect{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+    color:rgba(41,38,27,.45);padding:10px 0 0}
+  .twk-sect:first-child{padding-top:0}
+
+  .twk-field{appearance:none;box-sizing:border-box;width:100%;min-width:0;height:26px;padding:0 8px;
+    border:.5px solid rgba(0,0,0,.1);border-radius:7px;
+    background:rgba(255,255,255,.6);color:inherit;font:inherit;outline:none}
+  .twk-field:focus{border-color:rgba(0,0,0,.25);background:rgba(255,255,255,.85)}
+  select.twk-field{padding-right:22px;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='rgba(0,0,0,.5)' d='M0 0h10L5 6z'/></svg>");
+    background-repeat:no-repeat;background-position:right 8px center}
+
+  .twk-slider{appearance:none;-webkit-appearance:none;width:100%;height:4px;margin:6px 0;
+    border-radius:999px;background:rgba(0,0,0,.12);outline:none}
+  .twk-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+    width:14px;height:14px;border-radius:50%;background:#fff;
+    border:.5px solid rgba(0,0,0,.12);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:default}
+  .twk-slider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
+    background:#fff;border:.5px solid rgba(0,0,0,.12);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:default}
+
+  .twk-seg{position:relative;display:flex;padding:2px;border-radius:8px;
+    background:rgba(0,0,0,.06);user-select:none}
+  .twk-seg-thumb{position:absolute;top:2px;bottom:2px;border-radius:6px;
+    background:rgba(255,255,255,.9);box-shadow:0 1px 2px rgba(0,0,0,.12);
+    transition:left .15s cubic-bezier(.3,.7,.4,1),width .15s}
+  .twk-seg.dragging .twk-seg-thumb{transition:none}
+  .twk-seg button{appearance:none;position:relative;z-index:1;flex:1;border:0;
+    background:transparent;color:inherit;font:inherit;font-weight:500;min-height:22px;
+    border-radius:6px;cursor:default;padding:4px 6px;line-height:1.2;
+    overflow-wrap:anywhere}
+
+  .twk-toggle{position:relative;width:32px;height:18px;border:0;border-radius:999px;
+    background:rgba(0,0,0,.15);transition:background .15s;cursor:default;padding:0}
+  .twk-toggle[data-on="1"]{background:#34c759}
+  .twk-toggle i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+  .twk-toggle[data-on="1"] i{transform:translateX(14px)}
+
+  .twk-num{display:flex;align-items:center;box-sizing:border-box;min-width:0;height:26px;padding:0 0 0 8px;
+    border:.5px solid rgba(0,0,0,.1);border-radius:7px;background:rgba(255,255,255,.6)}
+  .twk-num-lbl{font-weight:500;color:rgba(41,38,27,.6);cursor:ew-resize;
+    user-select:none;padding-right:8px}
+  .twk-num input{flex:1;min-width:0;height:100%;border:0;background:transparent;
+    font:inherit;font-variant-numeric:tabular-nums;text-align:right;padding:0 8px 0 0;
+    outline:none;color:inherit;-moz-appearance:textfield}
+  .twk-num input::-webkit-inner-spin-button,.twk-num input::-webkit-outer-spin-button{
+    -webkit-appearance:none;margin:0}
+  .twk-num-unit{padding-right:8px;color:rgba(41,38,27,.45)}
+
+  .twk-btn{appearance:none;height:26px;padding:0 12px;border:0;border-radius:7px;
+    background:rgba(0,0,0,.78);color:#fff;font:inherit;font-weight:500;cursor:default}
+  .twk-btn:hover{background:rgba(0,0,0,.88)}
+  .twk-btn.secondary{background:rgba(0,0,0,.06);color:inherit}
+  .twk-btn.secondary:hover{background:rgba(0,0,0,.1)}
+
+  .twk-swatch{appearance:none;-webkit-appearance:none;width:56px;height:22px;
+    border:.5px solid rgba(0,0,0,.1);border-radius:6px;padding:0;cursor:default;
+    background:transparent;flex-shrink:0}
+  .twk-swatch::-webkit-color-swatch-wrapper{padding:0}
+  .twk-swatch::-webkit-color-swatch{border:0;border-radius:5.5px}
+  .twk-swatch::-moz-color-swatch{border:0;border-radius:5.5px}
+
+  .twk-chips{display:flex;gap:6px}
+  .twk-chip{position:relative;appearance:none;flex:1;min-width:0;height:46px;
+    padding:0;border:0;border-radius:6px;overflow:hidden;cursor:default;
+    box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.06);
+    transition:transform .12s cubic-bezier(.3,.7,.4,1),box-shadow .12s}
+  .twk-chip:hover{transform:translateY(-1px);
+    box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.12)}
+  .twk-chip[data-on="1"]{box-shadow:0 0 0 1.5px rgba(0,0,0,.85),
+    0 2px 6px rgba(0,0,0,.15)}
+  .twk-chip>span{position:absolute;top:0;bottom:0;right:0;width:34%;
+    display:flex;flex-direction:column;box-shadow:-1px 0 0 rgba(0,0,0,.1)}
+  .twk-chip>span>i{flex:1;box-shadow:0 -1px 0 rgba(0,0,0,.1)}
+  .twk-chip>span>i:first-child{box-shadow:none}
+  .twk-chip svg{position:absolute;top:6px;left:6px;width:13px;height:13px;
+    filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+`;
+
+function useTweaks(defaults) {
+  const [values, setValues] = React.useState(defaults);
+  const setTweak = React.useCallback((keyOrEdits, val) => {
+    const edits = typeof keyOrEdits === 'object' && keyOrEdits !== null
+      ? keyOrEdits : { [keyOrEdits]: val };
+    setValues((prev) => ({ ...prev, ...edits }));
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits }, '*');
+    window.dispatchEvent(new CustomEvent('tweakchange', { detail: edits }));
+  }, []);
+  return [values, setTweak];
+}
+
+function TweaksPanel({ title = 'Tweaks', noDeckControls = false, children }) {
+  const [open, setOpen] = React.useState(false);
+  const dragRef = React.useRef(null);
+  const hasDeckStage = React.useMemo(
+    () => typeof document !== 'undefined' && !!document.querySelector('deck-stage'),
+    [],
+  );
+  const [railEnabled, setRailEnabled] = React.useState(
+    () => hasDeckStage && !!document.querySelector('deck-stage')?._railEnabled,
+  );
+  React.useEffect(() => {
+    if (!hasDeckStage || railEnabled) return undefined;
+    const onMsg = (e) => {
+      if (e.data && e.data.type === '__omelette_rail_enabled') setRailEnabled(true);
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, [hasDeckStage, railEnabled]);
+  const [railVisible, setRailVisible] = React.useState(() => {
+    try { return localStorage.getItem('deck-stage.railVisible') !== '0'; } catch (e) { return true; }
+  });
+  const toggleRail = (on) => {
+    setRailVisible(on);
+    window.postMessage({ type: '__deck_rail_visible', on }, '*');
+  };
+  const offsetRef = React.useRef({ x: 16, y: 16 });
+  const PAD = 16;
+
+  const clampToViewport = React.useCallback(() => {
+    const panel = dragRef.current;
+    if (!panel) return;
+    const w = panel.offsetWidth, h = panel.offsetHeight;
+    const maxRight = Math.max(PAD, window.innerWidth - w - PAD);
+    const maxBottom = Math.max(PAD, window.innerHeight - h - PAD);
+    offsetRef.current = {
+      x: Math.min(maxRight, Math.max(PAD, offsetRef.current.x)),
+      y: Math.min(maxBottom, Math.max(PAD, offsetRef.current.y)),
+    };
+    panel.style.right = offsetRef.current.x + 'px';
+    panel.style.bottom = offsetRef.current.y + 'px';
+  }, []);
+
+  React.useEffect(() => {
+    if (!open) return;
+    clampToViewport();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', clampToViewport);
+      return () => window.removeEventListener('resize', clampToViewport);
+    }
+    const ro = new ResizeObserver(clampToViewport);
+    ro.observe(document.documentElement);
+    return () => ro.disconnect();
+  }, [open, clampToViewport]);
+
+  React.useEffect(() => {
+    const onMsg = (e) => {
+      const t = e?.data?.type;
+      if (t === '__activate_edit_mode') setOpen(true);
+      else if (t === '__deactivate_edit_mode') setOpen(false);
+    };
+    window.addEventListener('message', onMsg);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+
+  const dismiss = () => {
+    setOpen(false);
+    window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*');
+  };
+
+  const onDragStart = (e) => {
+    const panel = dragRef.current;
+    if (!panel) return;
+    const r = panel.getBoundingClientRect();
+    const sx = e.clientX, sy = e.clientY;
+    const startRight = window.innerWidth - r.right;
+    const startBottom = window.innerHeight - r.bottom;
+    const move = (ev) => {
+      offsetRef.current = {
+        x: startRight - (ev.clientX - sx),
+        y: startBottom - (ev.clientY - sy),
+      };
+      clampToViewport();
+    };
+    const up = () => {
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseup', up);
+    };
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+  };
+
+  if (!open) return null;
+  return (
+    <>
+      <style>{__TWEAKS_STYLE}</style>
+      <div ref={dragRef} className="twk-panel" data-noncommentable=""
+           style={{ right: offsetRef.current.x, bottom: offsetRef.current.y }}>
+        <div className="twk-hd" onMouseDown={onDragStart}>
+          <b>{title}</b>
+          <button className="twk-x" aria-label="Close tweaks"
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onClick={dismiss}>✕</button>
+        </div>
+        <div className="twk-body">
+          {children}
+          {hasDeckStage && railEnabled && !noDeckControls && (
+            <TweakSection label="Deck">
+              <TweakToggle label="Thumbnail rail" value={railVisible} onChange={toggleRail} />
+            </TweakSection>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function TweakSection({ label, children }) {
+  return (
+    <>
+      <div className="twk-sect">{label}</div>
+      {children}
+    </>
+  );
+}
+
+function TweakRow({ label, value, children, inline = false }) {
+  return (
+    <div className={inline ? 'twk-row twk-row-h' : 'twk-row'}>
+      <div className="twk-lbl">
+        <span>{label}</span>
+        {value != null && <span className="twk-val">{value}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function TweakSlider({ label, value, min = 0, max = 100, step = 1, unit = '', onChange }) {
+  return (
+    <TweakRow label={label} value={`${value}${unit}`}>
+      <input type="range" className="twk-slider" min={min} max={max} step={step}
+             value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    </TweakRow>
+  );
+}
+
+function TweakToggle({ label, value, onChange }) {
+  return (
+    <div className="twk-row twk-row-h">
+      <div className="twk-lbl"><span>{label}</span></div>
+      <button type="button" className="twk-toggle" data-on={value ? '1' : '0'}
+              role="switch" aria-checked={!!value}
+              onClick={() => onChange(!value)}><i /></button>
+    </div>
+  );
+}
+
+function TweakSelect({ label, value, options, onChange }) {
+  return (
+    <TweakRow label={label}>
+      <select className="twk-field" value={value} onChange={(e) => onChange(e.target.value)}>
+        {options.map((o) => {
+          const v = typeof o === 'object' ? o.value : o;
+          const l = typeof o === 'object' ? o.label : o;
+          return <option key={v} value={v}>{l}</option>;
+        })}
+      </select>
+    </TweakRow>
+  );
+}
+
+function TweakRadio({ label, value, options, onChange }) {
+  const trackRef = React.useRef(null);
+  const [dragging, setDragging] = React.useState(false);
+  const valueRef = React.useRef(value);
+  valueRef.current = value;
+
+  const labelLen = (o) => String(typeof o === 'object' ? o.label : o).length;
+  const maxLen = options.reduce((m, o) => Math.max(m, labelLen(o)), 0);
+  const fitsAsSegments = maxLen <= ({ 2: 16, 3: 10 }[options.length] ?? 0);
+  if (!fitsAsSegments) {
+    const resolve = (s) => {
+      const m = options.find((o) => String(typeof o === 'object' ? o.value : o) === s);
+      return m === undefined ? s : typeof m === 'object' ? m.value : m;
+    };
+    return <TweakSelect label={label} value={value} options={options}
+                        onChange={(s) => onChange(resolve(s))} />;
+  }
+  const opts = options.map((o) => (typeof o === 'object' ? o : { value: o, label: o }));
+  const idx = Math.max(0, opts.findIndex((o) => o.value === value));
+  const n = opts.length;
+
+  const segAt = (clientX) => {
+    const r = trackRef.current.getBoundingClientRect();
+    const inner = r.width - 4;
+    const i = Math.floor(((clientX - r.left - 2) / inner) * n);
+    return opts[Math.max(0, Math.min(n - 1, i))].value;
+  };
+
+  const onPointerDown = (e) => {
+    setDragging(true);
+    const v0 = segAt(e.clientX);
+    if (v0 !== valueRef.current) onChange(v0);
+    const move = (ev) => {
+      if (!trackRef.current) return;
+      const v = segAt(ev.clientX);
+      if (v !== valueRef.current) onChange(v);
+    };
+    const up = () => {
+      setDragging(false);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+
+  return (
+    <TweakRow label={label}>
+      <div ref={trackRef} role="radiogroup" onPointerDown={onPointerDown}
+           className={dragging ? 'twk-seg dragging' : 'twk-seg'}>
+        <div className="twk-seg-thumb"
+             style={{ left: `calc(2px + ${idx} * (100% - 4px) / ${n})`,
+                      width: `calc((100% - 4px) / ${n})` }} />
+        {opts.map((o) => (
+          <button key={o.value} type="button" role="radio" aria-checked={o.value === value}>
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </TweakRow>
+  );
+}
+
+function TweakText({ label, value, placeholder, onChange }) {
+  return (
+    <TweakRow label={label}>
+      <input className="twk-field" type="text" value={value} placeholder={placeholder}
+             onChange={(e) => onChange(e.target.value)} />
+    </TweakRow>
+  );
+}
+
+function TweakNumber({ label, value, min, max, step = 1, unit = '', onChange }) {
+  const clamp = (n) => {
+    if (min != null && n < min) return min;
+    if (max != null && n > max) return max;
+    return n;
+  };
+  const startRef = React.useRef({ x: 0, val: 0 });
+  const onScrubStart = (e) => {
+    e.preventDefault();
+    startRef.current = { x: e.clientX, val: value };
+    const decimals = (String(step).split('.')[1] || '').length;
+    const move = (ev) => {
+      const dx = ev.clientX - startRef.current.x;
+      const raw = startRef.current.val + dx * step;
+      const snapped = Math.round(raw / step) * step;
+      onChange(clamp(Number(snapped.toFixed(decimals))));
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+  return (
+    <div className="twk-num">
+      <span className="twk-num-lbl" onPointerDown={onScrubStart}>{label}</span>
+      <input type="number" value={value} min={min} max={max} step={step}
+             onChange={(e) => onChange(clamp(Number(e.target.value)))} />
+      {unit && <span className="twk-num-unit">{unit}</span>}
+    </div>
+  );
+}
+
+function __twkIsLight(hex) {
+  const h = String(hex).replace('#', '');
+  const x = h.length === 3 ? h.replace(/./g, (c) => c + c) : h.padEnd(6, '0');
+  const n = parseInt(x.slice(0, 6), 16);
+  if (Number.isNaN(n)) return true;
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return r * 299 + g * 587 + b * 114 > 148000;
+}
+
+const __TwkCheck = ({ light }) => (
+  <svg viewBox="0 0 14 14" aria-hidden="true">
+    <path d="M3 7.2 5.8 10 11 4.2" fill="none" strokeWidth="2.2"
+          strokeLinecap="round" strokeLinejoin="round"
+          stroke={light ? 'rgba(0,0,0,.78)' : '#fff'} />
+  </svg>
+);
+
+function TweakColor({ label, value, options, onChange }) {
+  if (!options || !options.length) {
+    return (
+      <div className="twk-row twk-row-h">
+        <div className="twk-lbl"><span>{label}</span></div>
+        <input type="color" className="twk-swatch" value={value}
+               onChange={(e) => onChange(e.target.value)} />
+      </div>
+    );
+  }
+  const key = (o) => String(JSON.stringify(o)).toLowerCase();
+  const cur = key(value);
+  return (
+    <TweakRow label={label}>
+      <div className="twk-chips" role="radiogroup">
+        {options.map((o, i) => {
+          const colors = Array.isArray(o) ? o : [o];
+          const [hero, ...rest] = colors;
+          const sup = rest.slice(0, 4);
+          const on = key(o) === cur;
+          return (
+            <button key={i} type="button" className="twk-chip" role="radio"
+                    aria-checked={on} data-on={on ? '1' : '0'}
+                    aria-label={colors.join(', ')} title={colors.join(' · ')}
+                    style={{ background: hero }}
+                    onClick={() => onChange(o)}>
+              {sup.length > 0 && (
+                <span>
+                  {sup.map((c, j) => <i key={j} style={{ background: c }} />)}
+                </span>
+              )}
+              {on && <__TwkCheck light={__twkIsLight(hero)} />}
+            </button>
+          );
+        })}
+      </div>
+    </TweakRow>
+  );
+}
+
+function TweakButton({ label, onClick, secondary = false }) {
+  return (
+    <button type="button" className={secondary ? 'twk-btn secondary' : 'twk-btn'}
+            onClick={onClick}>{label}</button>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// app.jsx (inlined)
+// ─────────────────────────────────────────────────────────────
+
+function getKitFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  const raw = (params.get("kit") || "URBAN").toUpperCase();
+  return ["URBAN", "PORTRAIT", "OUTDOOR"].includes(raw) ? raw : "URBAN";
+}
+const CURRENT_KIT = getKitFromURL();
+
+const KIT_CONFIGS = {
+  URBAN: {
+    eyebrow: "URBAN KIT · RECOMMENDED FOR YOU",
+    smallTitle: "Meril M1 · Urban",
+    titleA: "For the way you",
+    titleB: "actually shoot.",
+    sub: "A camera built around how you move through a city. 35mm prime, pocketable body, swappable rope strap and soft leather cover — the kit Isabel chose.",
+    lensLabel: "35mm f/2 prime",
+    weight: 388,
+    callouts: {
+      left: [
+        { label: "01 · Sensor", text: "60 megapixel full-frame BSI. Modular — upgrade later without changing the body." },
+        { label: "02 · Build", text: "Magnesium alloy chassis, IP54 sealed. Five anodised finishes." },
+        { label: "03 · Mount", text: "M-mount, fully electronic. Backward-compatible with every Meril lens." },
+      ],
+      right: [
+        { label: "04 · Screen", text: "3.2″ tilting OLED. Live histogram, focus-peaking, AI assist on-frame." },
+        { label: "05 · Global ID", text: "Camera registers to your Meril account on first power-on. Service history and warranty travel worldwide." },
+        { label: "06 · Academy", text: "QR card unlocks your kit's dedicated course + the full Meril library. Italian and English." },
+      ],
+    },
+    accessories: {
+      strapName: "Rope strap",
+      strapDesc: "Vegetable-tanned rope",
+      coverName: "Half-case",
+      coverDesc: "Full-grain leather",
+    },
+    program: {
+      title: "Urban Walks",
+      body: "Monthly photography events in Milan, Barcelona and Tokyo.",
+    },
+    basePrice: 2200,
+  },
+  PORTRAIT: {
+    eyebrow: "PORTRAIT KIT · MADE FOR FACES",
+    smallTitle: "Meril M1 · Portrait",
+    titleA: "For the faces and",
+    titleB: "the feeling.",
+    sub: "A camera tuned for skin tones, light, and the people you love. 85mm portrait prime, colour science worked out by photographers, an atelier upgrade path. The kit Elena chose.",
+    lensLabel: "85mm f/1.4 portrait",
+    weight: 720,
+    callouts: {
+      left: [
+        { label: "01 · Colour", text: "Skin-tone science tuned in Florence. Three named profiles — Studio, Cinema, Natural — and infinite room to dial." },
+        { label: "02 · Glass", text: "85mm f/1.4 portrait prime. Twelve aperture blades, near-silent AF, weather-sealed barrel." },
+        { label: "03 · Sensor", text: "60 megapixel full-frame BSI. 14 stops dynamic range tuned for highlights and tone, not punch." },
+      ],
+      right: [
+        { label: "04 · Screen", text: "3.2″ tilting OLED with live skin-tone overlay. Subject-detect AF with face + eye + pose tracking." },
+        { label: "05 · Atelier", text: "Your kit registers with the Meril Atelier. Trade up bodies and glass over five years at residual value." },
+        { label: "06 · Academy", text: "Direct mentor sessions with working portrait + wedding photographers. Live and recorded, Italian and English." },
+      ],
+    },
+    accessories: {
+      strapName: "Hand strap",
+      strapDesc: "Hand-stitched leather",
+      coverName: "Half-case",
+      coverDesc: "Full-grain leather",
+    },
+    program: {
+      title: "Portrait Atelier",
+      body: "Quarterly mentor sessions with working portrait + wedding photographers in Florence and Antwerp.",
+    },
+    basePrice: 2400,
+  },
+  OUTDOOR: {
+    eyebrow: "OUTDOOR KIT · BUILT FOR THE WILD",
+    smallTitle: "Meril M1 · Outdoor",
+    titleA: "For the trip you",
+    titleB: "can't afford to miss.",
+    sub: "A camera made for weather, distance, and the days you'll remember. 70–200 f/2.8 telephoto, IP54 sealed body, Global ID that brings a loaner anywhere on earth. The kit Marcus chose.",
+    lensLabel: "70–200 f/2.8 telephoto",
+    weight: 1180,
+    callouts: {
+      left: [
+        { label: "01 · Reach", text: "70–200 f/2.8 telephoto. Constant aperture, internal zoom, six stops of in-lens stabilisation." },
+        { label: "02 · Build", text: "Magnesium alloy chassis, IP54 sealed, −10 °C to 45 °C. Gasket service every 24 months at any Meril store." },
+        { label: "03 · Sensor", text: "60 megapixel full-frame BSI. Subject-detect AF tuned on wildlife, birds, and sport." },
+      ],
+      right: [
+        { label: "04 · Screen", text: "3.2″ tilting OLED, daylight-readable. Live histogram, animal-eye AF, weather telemetry on-frame." },
+        { label: "05 · Loaner", text: "Global ID gets you a body or lens loaner at any Meril store, anywhere on earth, within 24 hours." },
+        { label: "06 · Service", text: "Proactive maintenance: we contact you when your sensor calibration drifts or seals need replacing." },
+      ],
+    },
+    accessories: {
+      strapName: "Sling strap",
+      strapDesc: "Reinforced webbing + leather",
+      coverName: "Rugged sleeve",
+      coverDesc: "Coated leather, gasket-lined",
+    },
+    program: {
+      title: "Field Expeditions",
+      body: "Seasonal expeditions with naturalists in the Alps, Dolomites and Scottish Highlands.",
+    },
+    basePrice: 3500,
+  },
+};
+
+const CFG = KIT_CONFIGS[CURRENT_KIT];
+
+const BODY_FINISHES = {
+  silver:    { name: "Brushed Silver", hex: 0xc8c6c1, metalness: 0.85, roughness: 0.32, swatch: "linear-gradient(135deg,#e2e0db,#a8a6a1)" },
+  graphite:  { name: "Graphite",       hex: 0x4a4a4d, metalness: 0.78, roughness: 0.38, swatch: "linear-gradient(135deg,#6a6a6d,#2e2e30)" },
+  midnight:  { name: "Midnight Black", hex: 0x1c1c1e, metalness: 0.65, roughness: 0.45, swatch: "linear-gradient(135deg,#2e2e30,#080809)" },
+  champagne: { name: "Champagne",      hex: 0xb8a386, metalness: 0.80, roughness: 0.35, swatch: "linear-gradient(135deg,#d2bd9f,#8e7a5e)" },
+  sage:      { name: "Sage Olive",     hex: 0x5e6b52, metalness: 0.55, roughness: 0.55, swatch: "linear-gradient(135deg,#7a8569,#3e4836)" },
+};
+
+const STRAPS = {
+  obsidian: { name: "Obsidian",    hex: 0x141414, css: "#141414" },
+  cocoa:    { name: "Cocoa Brown", hex: 0x3a241a, css: "#3a241a" },
+  tan:      { name: "Saddle Tan",  hex: 0x8a6647, css: "#8a6647" },
+  sand:     { name: "Sand",        hex: 0xc7a87f, css: "#c7a87f" },
+  rust:     { name: "Rust Red",    hex: 0x7c3320, css: "#7c3320" },
+  navy:     { name: "Deep Navy",   hex: 0x1d2a3d, css: "#1d2a3d" },
+};
+
+const COVERS = {
+  tan:    { name: "Saddle Tan", hex: 0x9a6c44, css: "#9a6c44" },
+  cognac: { name: "Cognac",     hex: 0x6b3a1e, css: "#6b3a1e" },
+  noir:   { name: "Noir",       hex: 0x1a1614, css: "#1a1614" },
+  olive:  { name: "Olive",      hex: 0x4a4a2c, css: "#4a4a2c" },
+  stone:  { name: "Stone",      hex: 0x9a9286, css: "#9a9286" },
+};
+
+const STRAP_PRICE = 79;
+const COVER_PRICE = 129;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "body": "silver",
+  "strap": "obsidian",
+  "cover": "tan",
+  "showStrap": true,
+  "showCover": true,
+  "autoRotate": true,
+  "showCallouts": true
+}/*EDITMODE-END*/;
+
+function MerilMark({ size = 22 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="#1a1a1c" />
+      <circle cx="12" cy="12" r="7.5" fill="none" stroke="#f7f6f3" strokeWidth="0.6" />
+      <circle cx="12" cy="12" r="3.8" fill="#f7f6f3" />
+      <circle cx="12" cy="12" r="1.6" fill="#1a1a1c" />
+    </svg>
+  );
+}
+
+function DragIcon() {
+  return (
+    <svg width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="currentColor" strokeWidth="1.2">
+      <path d="M2 7 Q 6 2, 10 7 T 18 7" />
+      <path d="M2 7 L 4 5 M 2 7 L 4 9" strokeLinecap="round" />
+      <path d="M18 7 L 16 5 M 18 7 L 16 9" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function Callout({ label, text }) {
+  return (
+    <div className="callout">
+      <span className="callout-label">{label}</span>
+      <span className="callout-text">{text}</span>
+    </div>
+  );
+}
+
+function ProgramIcon({ kit }) {
+  const s = { fill: "none", stroke: "currentColor", strokeWidth: 1.2, strokeLinecap: "round", strokeLinejoin: "round" };
+  if (kit === "URBAN") {
+    return (
+      <svg viewBox="0 0 64 48" width="56" height="42" {...s} aria-hidden="true">
+        <path d="M9 14 C 20 14, 24 28, 32 28 C 40 28, 44 14, 55 14" strokeDasharray="1.6 2.4" strokeWidth="0.9" />
+        <circle cx="9"  cy="14" r="3" fill="#f9f7f1" />
+        <circle cx="9"  cy="14" r="1.2" fill="currentColor" stroke="none" />
+        <circle cx="32" cy="28" r="4.2" fill="currentColor" stroke="none" />
+        <circle cx="32" cy="28" r="1.6" fill="#f9f7f1" stroke="none" />
+        <circle cx="55" cy="14" r="3" fill="#f9f7f1" />
+        <circle cx="55" cy="14" r="1.2" fill="currentColor" stroke="none" />
+        <text x="32" y="42" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="4.5" letterSpacing="1.2" fill="currentColor" stroke="none" opacity="0.55">MIL · BCN · TYO</text>
+      </svg>
+    );
+  }
+  if (kit === "PORTRAIT") {
+    return (
+      <svg viewBox="0 0 56 48" width="46" height="40" {...s} aria-hidden="true">
+        {Array.from({ length: 6 }).map((_, i) => {
+          const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+          const x1 = 28 + Math.cos(a) * 14;
+          const y1 = 22 + Math.sin(a) * 14;
+          const x2 = 28 + Math.cos(a + Math.PI / 3) * 14;
+          const y2 = 22 + Math.sin(a + Math.PI / 3) * 14;
+          return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />;
+        })}
+        <circle cx="28" cy="22" r="5" />
+        <circle cx="28" cy="22" r="1.4" fill="currentColor" stroke="none" />
+        <text x="28" y="44" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="4.5" letterSpacing="1.2" fill="currentColor" stroke="none" opacity="0.55">FLR · ANT</text>
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 64 48" width="58" height="42" {...s} aria-hidden="true">
+      <circle cx="50" cy="12" r="3.5" />
+      <path d="M2 32 L14 18 L22 26 L34 12 L46 24 L58 16 L62 22" />
+      <path d="M2 36 L12 26 L20 30 L30 22 L40 30 L50 24 L62 32 L62 38 L2 38 Z" fill="currentColor" stroke="none" opacity="0.18" />
+      <path d="M8 38 Q 20 36, 30 32 T 56 30" strokeDasharray="1.5 2" strokeWidth="0.8" />
+      <text x="32" y="45" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="4.5" letterSpacing="1.2" fill="currentColor" stroke="none" opacity="0.55">ALP · DOL · SCO</text>
+    </svg>
+  );
+}
+
+function generateFakeQR(seed) {
+  const N = 21;
+  const g = Array.from({ length: N }, () => Array(N).fill(0));
+  const placeFinder = (r, c) => {
+    for (let i = 0; i < 7; i++) {
+      for (let j = 0; j < 7; j++) {
+        const edge = i === 0 || i === 6 || j === 0 || j === 6;
+        const center = i >= 2 && i <= 4 && j >= 2 && j <= 4;
+        g[r + i][c + j] = edge || center ? 1 : 0;
+      }
+    }
+  };
+  placeFinder(0, 0);
+  placeFinder(0, N - 7);
+  placeFinder(N - 7, 0);
+  for (let i = 8; i < N - 8; i++) {
+    g[6][i] = i % 2 === 0 ? 1 : 0;
+    g[i][6] = i % 2 === 0 ? 1 : 0;
+  }
+  g[N - 8][8] = 1;
+  let s = seed >>> 0;
+  const rand = () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return (s & 0xffff) / 0x10000;
+  };
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const inTL = r < 9 && c < 9;
+      const inTR = r < 9 && c >= N - 8;
+      const inBL = r >= N - 8 && c < 9;
+      if (inTL || inTR || inBL) continue;
+      if (r === 6 || c === 6) continue;
+      g[r][c] = rand() < 0.46 ? 1 : 0;
+    }
+  }
+  return g;
+}
+
+function QRCard({ kit }) {
+  const seed = { URBAN: 7, PORTRAIT: 19, OUTDOOR: 31 }[kit] || 7;
+  const grid = React.useMemo(() => generateFakeQR(seed), [seed]);
+  const N = grid.length;
+  const cell = 3.4;
+  const pad = 6;
+  const size = N * cell + pad * 2;
+
+  return (
+    <div className="qr-card">
+      <div className="qr-card-head">
+        <span className="qr-card-brand">MERIL · ACADEMY</span>
+        <span className="qr-card-id">M1-{kit.slice(0, 3)}</span>
+      </div>
+      <svg className="qr-svg" viewBox={`0 0 ${size} ${size}`} width="92" height="92" aria-hidden="true">
+        <rect width={size} height={size} fill="#f7f6f3" />
+        {grid.flatMap((row, r) =>
+          row.map((on, c) =>
+            on ? (
+              <rect
+                key={`${r}-${c}`}
+                x={pad + c * cell}
+                y={pad + r * cell}
+                width={cell}
+                height={cell}
+                fill="#161513"
+              />
+            ) : null
+          )
+        )}
+      </svg>
+      <div className="qr-card-foot">
+        <span>SCAN · UNLOCK</span>
+        <span className="qr-card-dot" />
+      </div>
+    </div>
+  );
+}
+
+function ThreeStage({ body, strap, showStrap, autoRotate }) {
+  const canvasRef = React.useRef(null);
+  const instanceRef = React.useRef(null);
+  const [view, setView] = React.useState("hero");
+  const [hasMoved, setHasMoved] = React.useState(false);
+  const [ready, setReady] = React.useState(false);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    function tryInit() {
+      if (cancelled) return;
+      if (!window.merilSceneInit) {
+        window.addEventListener("meril-scene-ready", tryInit, { once: true });
+        return;
+      }
+      instanceRef.current = window.merilSceneInit(canvasRef.current, { kit: CURRENT_KIT });
+      setReady(true);
+    }
+    tryInit();
+    return () => {
+      cancelled = true;
+      instanceRef.current?.destroy?.();
+    };
+  }, []);
+
+  React.useEffect(() => {
+    if (!ready || !instanceRef.current) return;
+    instanceRef.current.update({
+      body: BODY_FINISHES[body],
+      strap: STRAPS[strap],
+      showStrap,
+      autoRotate,
+    });
+  }, [ready, body, strap, showStrap, autoRotate]);
+
+  const handleView = (v) => {
+    setView(v);
+    setHasMoved(true);
+    instanceRef.current?.setView?.(v);
+  };
+
+  return (
+    <div className={`stage three-stage ${hasMoved ? "has-moved" : ""}`}
+         onPointerDown={() => setHasMoved(true)}>
+      <canvas ref={canvasRef} className="three-canvas" />
+      <div className="stage-views">
+        {[
+          { id: "hero",  label: "¾"   },
+          { id: "front", label: "FRT" },
+          { id: "side",  label: "SIDE"},
+          { id: "top",   label: "TOP" },
+        ].map((v) => (
+          <button
+            key={v.id}
+            className={`view-btn ${view === v.id ? "is-active" : ""}`}
+            onClick={() => handleView(v.id)}
+          >
+            {v.label}
+          </button>
+        ))}
+      </div>
+      <div className="stage-hint">
+        <DragIcon />
+        <span>DRAG · SCROLL · ROTATE</span>
+      </div>
+    </div>
+  );
+}
+
+function CircleSwatch({ active, onClick, title, bg }) {
+  return (
+    <button
+      className="swatch"
+      data-on={active ? "1" : "0"}
+      onClick={onClick}
+      title={title}
+      aria-label={title}
+    >
+      <i style={{ background: bg }} />
+    </button>
+  );
+}
+
+function CoverPiece({ color }) {
+  return (
+    <svg viewBox="0 0 140 100" width="140" height="100" aria-hidden="true">
+      <defs>
+        <linearGradient id="cv-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={color} />
+          <stop offset="1" stopColor={`color-mix(in srgb, ${color} 75%, black 25%)`} />
+        </linearGradient>
+        <pattern id="cv-stitch" patternUnits="userSpaceOnUse" width="3" height="3">
+          <circle cx="1.5" cy="1.5" r="0.4" fill="rgba(255,255,255,0.5)" />
+        </pattern>
+      </defs>
+      <path d="M 18 38 L 22 76 Q 22 88 36 88 L 104 88 Q 118 88 118 76 L 122 38 Q 122 30 114 30 L 26 30 Q 18 30 18 38 Z"
+            fill={color}
+            stroke="rgba(0,0,0,0.18)" strokeWidth="0.5" />
+      <path d="M 22 40 L 26 78 Q 26 84 34 84 L 106 84 Q 114 84 114 78 L 118 40 Z"
+            fill={`color-mix(in srgb, ${color} 88%, white 12%)`} opacity="0.45" />
+      <ellipse cx="70" cy="60" rx="22" ry="22" fill={`color-mix(in srgb, ${color} 70%, black 30%)`} opacity="0.55" />
+      <ellipse cx="70" cy="60" rx="17" ry="17" fill={`color-mix(in srgb, ${color} 50%, black 50%)`} opacity="0.7" />
+      <circle cx="70" cy="86" r="2" fill={`color-mix(in srgb, ${color} 40%, black 60%)`} />
+      <path d="M 26 38 L 30 80 M 110 80 L 114 38"
+            stroke="rgba(255,255,255,0.55)" strokeWidth="0.5" strokeDasharray="1.6 1.4" fill="none" />
+      <path d="M 26 38 L 114 38"
+            stroke="rgba(255,255,255,0.4)" strokeWidth="0.5" strokeDasharray="1.6 1.4" fill="none" />
+      <text x="70" y="22" textAnchor="middle" fontFamily="Geist, sans-serif" fontSize="5"
+            letterSpacing="0.3em" fill="rgba(0,0,0,0.4)" fontWeight="600">MERIL</text>
+    </svg>
+  );
+}
+
+function App() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+  const body = BODY_FINISHES[t.body] || BODY_FINISHES.silver;
+  const strap = STRAPS[t.strap] || STRAPS.obsidian;
+  const cover = COVERS[t.cover] || COVERS.tan;
+
+  const total = CFG.basePrice + (t.showStrap ? STRAP_PRICE : 0) + (t.showCover ? COVER_PRICE : 0);
+  const configCode = `M1-${CURRENT_KIT.slice(0,3)}-${t.body.slice(0,3).toUpperCase()}-${t.showStrap ? t.strap.slice(0,3).toUpperCase() : '---'}-${t.showCover ? t.cover.slice(0,3).toUpperCase() : '---'}`;
+
+  return (
+    <>
+      <nav className="nav">
+        <div className="nav-brand">
+          <MerilMark />
+          <span>MERIL</span>
+        </div>
+        <div className="nav-links">
+          <a href="index.html">← Home</a>
+          <a href="kit.html?kit=URBAN" className={CURRENT_KIT === "URBAN" ? "is-current" : ""}>Urban</a>
+          <a href="kit.html?kit=PORTRAIT" className={CURRENT_KIT === "PORTRAIT" ? "is-current" : ""}>Portrait</a>
+          <a href="kit.html?kit=OUTDOOR" className={CURRENT_KIT === "OUTDOOR" ? "is-current" : ""}>Outdoor</a>
+          <a>Academy</a>
+          <a>Stores</a>
+        </div>
+        <div className="nav-right">
+          <a>Sign in</a>
+          <a className="nav-cta">Book a trial</a>
+        </div>
+      </nav>
+
+      <section className="hero">
+        <div>
+          <div className="hero-eyebrow">
+            <span className="dot" />
+            <span>{CFG.eyebrow}</span>
+            <span className="dot" />
+          </div>
+          <h1 className="hero-title">
+            <span className="small">{CFG.smallTitle}</span>
+            {CFG.titleA}<br />
+            <span style={{ fontFamily: "Geist, sans-serif", fontStyle: "normal", fontWeight: 300 }}>{CFG.titleB}</span>
+          </h1>
+          <p className="hero-sub">{CFG.sub}</p>
+        </div>
+
+        <div className="stage-wrap">
+          <div className="callouts-l">
+            {t.showCallouts && CFG.callouts.left.map((c) => <Callout key={c.label} {...c} />)}
+          </div>
+
+          <ThreeStage
+            body={t.body}
+            strap={t.strap}
+            showStrap={t.showStrap}
+            autoRotate={t.autoRotate}
+          />
+
+          <div className="callouts-r">
+            {t.showCallouts && CFG.callouts.right.map((c) => <Callout key={c.label} {...c} />)}
+          </div>
+        </div>
+
+        <div className="accessories">
+          <div className="accessories-head">
+            <span className="num">IN THE BOX</span>
+            <span className="accessories-sub">Everything customised at purchase. Strap and case swappable later through the loyalty programme.</span>
+          </div>
+          <div className="accessories-grid">
+            <div className={`kit-piece ${t.showStrap ? "" : "is-off"}`}>
+              <div className="kit-piece-visual kit-piece-rope">
+                <svg viewBox="0 0 120 80" width="120" height="80">
+                  <defs>
+                    <pattern id="ropePat" patternUnits="userSpaceOnUse" width="4" height="6" patternTransform="rotate(45)">
+                      <rect width="4" height="6" fill={strap.css} />
+                      <rect width="2" height="6" fill="rgba(255,255,255,0.18)" />
+                    </pattern>
+                  </defs>
+                  <path d="M 18 40 Q 30 10 60 20 Q 90 30 100 50 Q 105 65 90 65 Q 60 65 50 50 Q 35 30 20 50 Q 14 60 22 60" stroke="url(#ropePat)" strokeWidth="8" fill="none" strokeLinecap="round" />
+                </svg>
+              </div>
+              <div className="kit-piece-label">{CFG.accessories.strapName} · {strap.name}</div>
+            </div>
+
+            <div className={`kit-piece ${t.showCover ? "" : "is-off"}`}>
+              <div className="kit-piece-visual">
+                <CoverPiece color={cover.css} />
+              </div>
+              <div className="kit-piece-label">{CFG.accessories.coverName} · {cover.name}</div>
+            </div>
+
+            <div className="kit-piece">
+              <div className="kit-piece-visual kit-piece-qr">
+                <QRCard kit={CURRENT_KIT} />
+              </div>
+              <div className="kit-piece-label">QR card · Academy access</div>
+            </div>
+
+            <div className="kit-piece kit-piece-program-tile">
+              <div className="kit-piece-visual kit-piece-program">
+                <ProgramIcon kit={CURRENT_KIT} />
+              </div>
+              <div className="kit-piece-label">
+                <span className="kit-piece-label-title">{CFG.program.title}</span>
+                <span className="kit-piece-label-body">{CFG.program.body}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="config">
+          <div className="config-section">
+            <div className="config-head">
+              <h3>Finish</h3>
+              <span className="num">01 · 5 OPTIONS</span>
+            </div>
+            <div className="config-current">{body.name}</div>
+            <div className="swatches">
+              {Object.entries(BODY_FINISHES).map(([k, c]) => (
+                <CircleSwatch
+                  key={k}
+                  active={t.body === k}
+                  onClick={() => setTweak("body", k)}
+                  title={c.name}
+                  bg={c.swatch}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="config-section">
+            <div className="config-head">
+              <h3>{CFG.accessories.strapName}</h3>
+              <span className="num">02 · 6 OPTIONS · INCLUDED</span>
+            </div>
+            <div className="config-current">{strap.name} · {CFG.accessories.strapDesc}</div>
+            <div className="swatches">
+              {Object.entries(STRAPS).map(([k, s]) => (
+                <CircleSwatch
+                  key={k}
+                  active={t.strap === k}
+                  onClick={() => setTweak("strap", k)}
+                  title={s.name}
+                  bg={s.css}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="config-section">
+            <div className="config-head">
+              <h3>{CFG.accessories.coverName}</h3>
+              <span className="num">03 · 5 OPTIONS · INCLUDED</span>
+            </div>
+            <div className="config-current">{cover.name} · {CFG.accessories.coverDesc}</div>
+            <div className="swatches">
+              {Object.entries(COVERS).map(([k, c]) => (
+                <CircleSwatch
+                  key={k}
+                  active={t.cover === k}
+                  onClick={() => setTweak("cover", k)}
+                  title={c.name}
+                  bg={c.css}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="config-section accessories-toggles" style={{ gridColumn: "1 / -1" }}>
+            <div className="config-head">
+              <h3>Accessories</h3>
+              <span className="num">04 · INCLUDED</span>
+            </div>
+            <div className="accessory-toggles">
+              <button
+                className="accessory-toggle"
+                data-on={t.showStrap ? "1" : "0"}
+                onClick={() => setTweak("showStrap", !t.showStrap)}
+              >
+                <span className="at-label">{CFG.accessories.strapName}</span>
+                <span className="at-status">{t.showStrap ? "Included" : "Removed"}</span>
+              </button>
+              <button
+                className="accessory-toggle"
+                data-on={t.showCover ? "1" : "0"}
+                onClick={() => setTweak("showCover", !t.showCover)}
+              >
+                <span className="at-label">{CFG.accessories.coverName}</span>
+                <span className="at-status">{t.showCover ? "Included" : "Removed"}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="price-row">
+            <div>
+              <span className="price-label">Your Meril · {CURRENT_KIT} kit · <span style={{fontFamily:"'Geist Mono',monospace",letterSpacing:"0.08em"}}>{configCode}</span></span>
+              <span className="price-value">€{total.toLocaleString()}</span>
+              <span className="price-suffix">or from €{Math.round(total / 24)}/mo, 0% APR</span>
+            </div>
+            <div className="cta">
+              <button className="cta-primary">Reserve · Ships Aug 2026 →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="spec-strip">
+        <div className="spec">
+          <div><span className="spec-num">60</span> <span className="spec-unit">MP</span></div>
+          <div className="spec-label">Full-frame BSI sensor. Modular — upgrade independently of the body.</div>
+        </div>
+        <div className="spec">
+          <div><span className="spec-num">14</span> <span className="spec-unit">STOPS DR</span></div>
+          <div className="spec-label">Dynamic range tuned for skin tones and natural colour, not "digital" punch.</div>
+        </div>
+        <div className="spec">
+          <div><span className="spec-num">{CFG.weight}</span> <span className="spec-unit">G · {CFG.lensLabel}</span></div>
+          <div className="spec-label">Same body across all three kits — only the lens changes.</div>
+        </div>
+        <div className="spec">
+          <div><span className="spec-num">∞</span> <span className="spec-unit">YEARS</span></div>
+          <div className="spec-label">Lens compatibility guarantee. Your investment is permanent.</div>
+        </div>
+      </section>
+
+      <footer>
+        <span>© 2026 MERIL CAMERAS</span>
+        <span>HANDMADE · MILAN · WETZLAR · KYOTO</span>
+        <span>EN · IT</span>
+      </footer>
+
+      <TweaksPanel title="Configure">
+        <TweakSection label="Camera">
+          <TweakRadio
+            label="Body finish"
+            value={t.body}
+            options={Object.keys(BODY_FINISHES)}
+            onChange={(v) => setTweak("body", v)}
+          />
+          <TweakColor
+            label="Strap"
+            value={strap.css}
+            options={Object.values(STRAPS).map((s) => s.css)}
+            onChange={(c) => {
+              const k = Object.keys(STRAPS).find((key) => STRAPS[key].css === c);
+              if (k) setTweak("strap", k);
+            }}
+          />
+          <TweakColor
+            label="Case"
+            value={cover.css}
+            options={Object.values(COVERS).map((c) => c.css)}
+            onChange={(c) => {
+              const k = Object.keys(COVERS).find((key) => COVERS[key].css === c);
+              if (k) setTweak("cover", k);
+            }}
+          />
+        </TweakSection>
+        <TweakSection label="View">
+          <TweakToggle label="Show strap (3D)" value={t.showStrap} onChange={(v) => setTweak("showStrap", v)} />
+          <TweakToggle label="Show case (In the Box)" value={t.showCover} onChange={(v) => setTweak("showCover", v)} />
+          <TweakToggle label="Auto-rotate when idle" value={t.autoRotate} onChange={(v) => setTweak("autoRotate", v)} />
+          <TweakToggle label="Show feature callouts" value={t.showCallouts} onChange={(v) => setTweak("showCallouts", v)} />
+        </TweakSection>
+      </TweaksPanel>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+
+</script>
+</body>
+</html>

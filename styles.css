@@ -1,0 +1,790 @@
+/* Meril M1 — product prototype styles */
+
+:root {
+  --bg: #f7f6f3;
+  --bg-card: #ffffff;
+  --ink: #1a1a1c;
+  --ink-soft: rgba(26, 26, 28, 0.62);
+  --ink-mute: rgba(26, 26, 28, 0.38);
+  --hair: rgba(26, 26, 28, 0.12);
+  --hair-soft: rgba(26, 26, 28, 0.07);
+  --warm: #c4541c;
+
+  /* Active camera body color — overridden by JS */
+  --body: #d8d6d2;
+  --body-top: #e6e4e0;
+  --body-side: #b8b6b2;
+  --body-deep: #8e8c88;
+  --body-text: #1a1a1c;
+
+  /* Lens / metal accents */
+  --metal: #2b2b2d;
+  --metal-light: #4a4a4c;
+  --glass: #0a0e14;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Geist", "Helvetica Neue", Helvetica, ui-sans-serif, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.mono { font-family: "Geist Mono", ui-monospace, monospace; }
+.serif { font-family: "Instrument Serif", "Times New Roman", serif; font-style: italic; }
+
+/* ─── Nav ────────────────────────────────────────────────── */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 40px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  border-bottom: 0.5px solid var(--hair-soft);
+}
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  font-size: 14px;
+}
+.nav-brand-mark {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  position: relative;
+  flex-shrink: 0;
+}
+.nav-brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.nav-brand-mark::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.nav-links {
+  display: flex;
+  gap: 32px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.nav-links a:hover { color: var(--ink); }
+.nav-links a.is-current { color: var(--ink); font-weight: 500; }
+.nav-links a.is-current::after {
+  content: "";
+  display: block;
+  height: 1px;
+  background: var(--ink);
+  margin-top: 2px;
+}
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.nav-cta {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ─── Hero ────────────────────────────────────────────────── */
+.hero {
+  position: relative;
+  padding: 48px 32px 40px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.hero-eyebrow .dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--warm);
+}
+
+.hero-title {
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(56px, 8vw, 112px);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  margin: 12px 0 0;
+  text-align: center;
+  text-wrap: balance;
+}
+.hero-title .small {
+  font-family: "Geist", sans-serif;
+  font-style: normal;
+  font-size: 0.4em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 500;
+  display: block;
+  margin-bottom: 12px;
+  color: var(--ink-soft);
+}
+
+.hero-sub {
+  text-align: center;
+  font-size: 17px;
+  color: var(--ink-soft);
+  max-width: 540px;
+  margin: 18px auto 0;
+  line-height: 1.4;
+}
+
+/* ─── Stage (camera viewer) ─────────────────────────────── */
+.stage-wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: 180px 1fr 180px;
+  gap: 18px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.stage {
+  position: relative;
+  height: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1800px;
+  perspective-origin: 50% 45%;
+  user-select: none;
+  touch-action: none;
+  cursor: grab;
+  overflow: visible;
+}
+.stage.dragging { cursor: grabbing; }
+
+.stage::after {
+  /* floor shadow */
+  content: "";
+  position: absolute;
+  bottom: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 420px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0.22), transparent 65%);
+  filter: blur(8px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.stage-hint {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.stage-hint svg { opacity: 0.7; }
+.stage.has-moved .stage-hint { opacity: 0; }
+
+/* Side callouts */
+.callout {
+  position: relative;
+  padding: 0 0 0 16px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.callout::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 6px;
+  width: 8px; height: 8px;
+  border: 1px solid var(--ink-mute);
+  border-radius: 50%;
+}
+.callout-label {
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  display: block;
+  margin-bottom: 4px;
+}
+.callout-text { color: var(--ink); }
+
+.callouts-l { display: flex; flex-direction: column; gap: 28px; align-self: center; }
+.callouts-r { display: flex; flex-direction: column; gap: 28px; align-self: center; }
+
+/* ─── Configurator ─────────────────────────────────────── */
+.config {
+  margin: 32px auto 0;
+  max-width: 1080px;
+  padding: 28px 32px;
+  background: var(--bg-card);
+  border: 0.5px solid var(--hair-soft);
+  border-radius: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+/* ─── Accessories strip ──────────────────────────────── */
+.accessories {
+  margin: 24px auto 0;
+  max-width: 1080px;
+  padding: 24px 32px;
+  border: 0.5px solid var(--hair-soft);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--bg-card) 60%, transparent);
+}
+.accessories-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+.accessories-head .num {
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--ink-mute);
+}
+.accessories-sub {
+  font-size: 12px;
+  color: var(--ink-soft);
+  max-width: 540px;
+  line-height: 1.45;
+}
+.accessories-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+.kit-piece {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 12px 12px;
+  background: var(--bg);
+  border-radius: 14px;
+  transition: opacity 0.25s, filter 0.25s;
+  min-height: 200px;
+}
+.kit-piece.is-off {
+  opacity: 0.25;
+  filter: grayscale(1);
+}
+.kit-piece-visual {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 8px 0;
+  min-height: 130px;
+}
+.kit-piece-program {
+  color: var(--ink);
+  padding-top: 14px;
+}
+.kit-piece-rope svg {
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.18));
+}
+.kit-piece-program-tile .kit-piece-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  text-align: center;
+}
+.kit-piece-label-title {
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink);
+  font-weight: 500;
+}
+.kit-piece-label-body {
+  font-family: "Geist", sans-serif;
+  font-size: 10.5px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ink-soft);
+  max-width: 200px;
+}
+
+.kit-piece {
+  /* Stretch all tiles to equal height so the program card lines up */
+  min-height: 220px;
+}
+
+@media (max-width: 880px) {
+  .accessories-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.kit-piece-qr {
+  perspective: 700px;
+}
+.qr-card {
+  width: 112px;
+  border-radius: 8px;
+  background: linear-gradient(140deg, #fbfaf6 0%, #efece4 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.7),
+    0 6px 16px rgba(0,0,0,0.12),
+    0 0 0 0.5px rgba(0,0,0,0.12);
+  padding: 10px 10px 8px;
+  transform: rotate(-5deg);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  position: relative;
+}
+.qr-card::before {
+  /* tiny corner punch hole */
+  content: "";
+  position: absolute;
+  top: 6px; right: 8px;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.18);
+  box-shadow: inset 0 1px 1px rgba(0,0,0,0.3);
+}
+.qr-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "Geist Mono", monospace;
+  font-size: 6px;
+  letter-spacing: 0.18em;
+  color: var(--ink-mute);
+  padding-right: 8px; /* keep clear of the punch hole */
+}
+.qr-card-brand { font-weight: 600; color: var(--ink); }
+.qr-card-id { opacity: 0.7; }
+.qr-svg {
+  display: block;
+  margin: 0 auto;
+  border-radius: 2px;
+  background: #f7f6f3;
+}
+.qr-card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "Geist Mono", monospace;
+  font-size: 6px;
+  letter-spacing: 0.2em;
+  color: var(--ink-mute);
+}
+.qr-card-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #c7402b;
+}
+.kit-piece-label {
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.config-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.config-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.config-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.config-head .num {
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.config-current {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.swatches {
+  display: flex;
+  gap: 12px;
+}
+.swatch {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 4px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.swatch:hover { transform: translateY(-1px); }
+.swatch[data-on="1"] {
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.swatch i {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow: inset 0 -3px 6px rgba(0,0,0,0.15), inset 0 2px 4px rgba(255,255,255,0.4), 0 0 0 0.5px rgba(0,0,0,0.18);
+}
+
+.kit-tabs {
+  display: flex;
+  gap: 8px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 12px;
+}
+.kit-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+  text-align: left;
+  position: relative;
+  transition: background 0.15s, color 0.15s;
+}
+.kit-tab[data-on="1"] {
+  background: var(--bg-card);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.kit-tab .kit-name {
+  display: block;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+.kit-tab .kit-desc {
+  font-size: 10.5px;
+  color: var(--ink-mute);
+  line-height: 1.3;
+}
+
+.strap-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.strap {
+  appearance: none;
+  border: 0;
+  background: var(--bg);
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 10px;
+  color: var(--ink-soft);
+}
+.strap[data-on="1"] {
+  background: var(--bg-card);
+  box-shadow: 0 0 0 1px var(--ink);
+  color: var(--ink);
+}
+.strap i {
+  width: 100%;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--strap, #6b4f3a);
+  box-shadow: inset 0 -1px 2px rgba(0,0,0,0.2);
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 0.5px solid var(--hair-soft);
+  grid-column: 1 / -1;
+}
+.price-label {
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  display: block;
+  margin-bottom: 4px;
+}
+.price-value {
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.price-suffix {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-left: 6px;
+}
+.cta {
+  display: flex;
+  gap: 12px;
+}
+.cta-primary {
+  background: var(--ink);
+  color: var(--bg);
+  border: 0;
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.cta-primary:hover { background: var(--warm); }
+.cta-ghost {
+  background: transparent;
+  border: 0.5px solid var(--hair);
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+}
+.cta-ghost:hover { background: var(--bg-card); }
+
+/* ─── Spec strip ────────────────────────────────────────── */
+.spec-strip {
+  margin: 56px auto 40px;
+  max-width: 1320px;
+  padding: 32px 32px 0;
+  border-top: 0.5px solid var(--hair-soft);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+}
+.spec {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.spec-num {
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.spec-unit {
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-top: 2px;
+}
+.spec-label {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+footer {
+  padding: 40px;
+  border-top: 0.5px solid var(--hair-soft);
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ink-mute);
+  font-family: "Geist Mono", monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ─── Three.js stage ─────────────────────────────────── */
+.three-stage {
+  /* override perspective; WebGL handles it */
+  perspective: none;
+  perspective-origin: unset;
+  cursor: grab;
+}
+.three-stage.dragging,
+.three-stage:active { cursor: grabbing; }
+
+/* Hide the CSS floor-shadow ::after — WebGL has its own */
+.three-stage::after { display: none; }
+
+.three-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* View preset buttons floating bottom-right of the stage */
+.stage-views {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  background: color-mix(in srgb, var(--bg-card) 80%, transparent);
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  border: 0.5px solid var(--hair-soft);
+  border-radius: 999px;
+  z-index: 3;
+}
+.view-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 38px;
+  height: 30px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--ink-mute);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+.view-btn:hover { color: var(--ink); }
+.view-btn.is-active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* ─── Accessory toggle cards (in configurator) ────────── */
+.accessories-toggles .config-head { margin-bottom: 4px; }
+.accessory-toggles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.accessory-toggle {
+  appearance: none;
+  border: 0.5px solid var(--hair);
+  background: var(--bg);
+  padding: 14px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: inherit;
+  color: var(--ink);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.accessory-toggle:hover { border-color: var(--ink-mute); }
+.accessory-toggle[data-on="1"] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.at-label { font-size: 13px; font-weight: 500; letter-spacing: -0.005em; }
+.at-status {
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* Allow swatch rows to wrap when there are 6 colors */
+.swatches { flex-wrap: wrap; }

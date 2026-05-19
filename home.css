@@ -1,0 +1,826 @@
+/* Meril homepage — AI concierge */
+
+.home-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Nav — minimal */
+.home-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 40px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+}
+.home-nav-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  font-size: 13px;
+}
+.home-nav-mark svg { display: block; }
+.home-nav-mid {
+  display: flex;
+  gap: 32px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.home-nav-right {
+  font-size: 13px;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* Main */
+.home-main {
+  flex: 1;
+  min-height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 32px 80px;
+  position: relative;
+}
+
+/* Intro screen */
+.intro {
+  max-width: 760px;
+  margin: 40px auto 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+.intro-eyebrow {
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.intro-eyebrow::before, .intro-eyebrow::after {
+  content: "";
+  width: 24px;
+  height: 0.5px;
+  background: var(--ink-mute);
+}
+.intro-title {
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(40px, 5.4vw, 72px);
+  line-height: 1.05;
+  letter-spacing: -0.022em;
+  margin: 0;
+  text-wrap: balance;
+  max-width: 720px;
+}
+.intro-title b {
+  font-style: normal;
+  font-family: "Geist", sans-serif;
+  font-weight: 400;
+}
+.intro-sub {
+  font-size: 16px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  max-width: 520px;
+  text-wrap: balance;
+  margin: 0;
+}
+.intro-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 28px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 999px;
+  border: 0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.intro-cta:hover { background: var(--warm); }
+.intro-cta svg { display: block; }
+.intro-skip {
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.intro-skip:hover { color: var(--ink); }
+
+/* Big MERIL wordmark (replaces concierge orb on intro) */
+.meril-wordmark {
+  font-family: "Geist", sans-serif;
+  font-weight: 700;
+  font-size: clamp(72px, 12vw, 168px);
+  letter-spacing: -0.045em;
+  line-height: 0.85;
+  color: var(--ink);
+  margin: 8px 0 -4px;
+  text-align: center;
+  position: relative;
+}
+.meril-wordmark::after {
+  /* tiny lens-aperture dot under the M */
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c7402b;
+  margin: clamp(8px, 1.4vw, 16px) auto 0;
+}
+
+/* Mini camera (2D snapshot of the 3D model, used in reveal card) */
+.mini-camera {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 28px rgba(0,0,0,0.18));
+}
+
+/* Concierge orb (small animated mark) */
+.orb {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%,
+    #f9eed9 0%,
+    #baced1 45%,
+    #6c8990 100%);
+  box-shadow:
+    0 0 0 0.5px rgba(0,0,0,0.1),
+    0 8px 24px rgba(0,0,0,0.12),
+    inset 0 -8px 12px rgba(0,0,0,0.15);
+  position: relative;
+  animation: orb-breathe 4s ease-in-out infinite;
+}
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 0.5px solid var(--hair);
+  animation: orb-pulse 4s ease-in-out infinite;
+}
+@keyframes orb-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+@keyframes orb-pulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.1; transform: scale(1.2); }
+}
+
+/* Question screen */
+.quiz {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.quiz-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  white-space: nowrap;
+}
+.quiz-progress-bar {
+  display: flex;
+  gap: 6px;
+}
+.quiz-progress-bar i {
+  width: 32px;
+  height: 2px;
+  background: var(--hair);
+  border-radius: 1px;
+  transition: background 0.3s;
+}
+.quiz-progress-bar i.done { background: var(--ink); }
+.quiz-progress-bar i.active { background: var(--warm); }
+
+.quiz-q {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 24px;
+  text-align: center;
+}
+.quiz-q .quiz-title { padding-bottom: 8px; }
+.quiz-concierge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.quiz-concierge-label {
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.quiz-title {
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(34px, 4.8vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+  text-wrap: balance;
+  max-width: 760px;
+}
+.quiz-hint {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.quiz-answers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 8px;
+}
+.quiz-answer {
+  appearance: none;
+  border: 0.5px solid var(--hair);
+  background: var(--bg-card);
+  padding: 28px 24px 22px;
+  border-radius: 16px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1),
+              border-color 0.2s, box-shadow 0.2s;
+  position: relative;
+  min-height: 220px;
+}
+.quiz-answer:hover {
+  transform: translateY(-3px);
+  border-color: var(--ink);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+.quiz-answer-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--bg) 70%, white 30%),
+    color-mix(in srgb, var(--bg) 50%, var(--ink) 4%));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--ink);
+}
+.quiz-answer-num {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--ink-mute);
+}
+.quiz-answer-title {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.quiz-answer-desc {
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+/* Reveal screen */
+.reveal {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  text-align: center;
+  padding: 40px 0;
+}
+.reveal-eyebrow {
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+.reveal-eyebrow::before, .reveal-eyebrow::after {
+  content: "";
+  width: 28px;
+  height: 0.5px;
+  background: var(--ink-mute);
+}
+.reveal-title {
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(36px, 5vw, 60px);
+  line-height: 1.06;
+  letter-spacing: -0.022em;
+  margin: 0;
+  padding-bottom: 12px;
+  text-wrap: balance;
+  max-width: 760px;
+}
+.reveal-kit {
+  font-family: "Geist", sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.reveal-sub {
+  font-size: 17px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  max-width: 580px;
+  text-wrap: balance;
+}
+
+.reveal-card {
+  width: 100%;
+  background: var(--bg-card);
+  border: 0.5px solid var(--hair-soft);
+  border-radius: 24px;
+  padding: 36px 36px 30px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: center;
+  text-align: left;
+  max-width: 880px;
+}
+.reveal-card-mock {
+  height: 240px;
+  border-radius: 14px;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--bg) 80%, var(--ink) 4%),
+    color-mix(in srgb, var(--bg) 70%, var(--ink) 6%));
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.reveal-card-mock svg {
+  filter: drop-shadow(0 8px 24px rgba(0,0,0,0.18));
+}
+.reveal-card-body h3 {
+  font-family: "Geist", sans-serif;
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  margin: 0 0 8px;
+}
+.reveal-card-body .tag {
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-bottom: 14px;
+  display: block;
+}
+.reveal-card-body p {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+.reveal-card-body ul {
+  padding: 0;
+  margin: 0 0 24px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.reveal-card-body li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 0;
+}
+.reveal-card-body li::before {
+  content: "→";
+  color: var(--warm);
+  font-family: "Geist Mono", monospace;
+  font-size: 12px;
+}
+
+.reveal-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 26px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 999px;
+  border: 0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.reveal-cta:hover { background: var(--warm); }
+
+.reveal-secondary {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+}
+.reveal-link {
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 10px 0;
+}
+.reveal-link:hover { color: var(--ink); }
+
+/* Footer */
+.home-foot {
+  padding: 32px 40px;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  border-top: 0.5px solid var(--hair-soft);
+}
+
+/* Chat bubble (concierge framing) */
+.bubble {
+  background: var(--bg-card);
+  border: 0.5px solid var(--hair-soft);
+  padding: 14px 22px;
+  border-radius: 22px;
+  border-bottom-left-radius: 6px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  max-width: 460px;
+  color: var(--ink);
+  position: relative;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+.bubble .name {
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  display: block;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 760px) {
+  .quiz-answers { grid-template-columns: 1fr; }
+  .reveal-card { grid-template-columns: 1fr; }
+  .kit-cards { grid-template-columns: 1fr !important; }
+  .testimonials-grid { grid-template-columns: 1fr !important; }
+  .compare-grid { font-size: 11px !important; }
+}
+
+/* ─── Explore-all-kits section (below the quiz) ─────────── */
+.explore-kits {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 88px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  border-top: 0.5px solid var(--hair-soft);
+}
+.explore-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.explore-eyebrow span:first-child,
+.explore-eyebrow span:last-child {
+  width: 32px;
+  height: 0.5px;
+  background: var(--ink-mute);
+  display: inline-block;
+}
+.explore-title {
+  font-family: "Geist", sans-serif;
+  font-weight: 600;
+  font-size: clamp(36px, 4.8vw, 64px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+.explore-title .italic {
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-weight: 400;
+}
+.explore-sub {
+  font-size: 16px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  max-width: 580px;
+  margin: 0 auto;
+  text-align: center;
+  text-wrap: balance;
+}
+.explore-num {
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+/* Kit cards */
+.kit-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.kit-card {
+  background: var(--bg-card);
+  border: 0.5px solid var(--hair-soft);
+  border-radius: 20px;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+              border-color 0.25s, box-shadow 0.25s;
+}
+.kit-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--ink);
+  box-shadow: 0 16px 36px rgba(0,0,0,0.08);
+}
+.kit-card-media {
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: hidden;
+}
+.kit-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 22px rgba(0,0,0,0.18));
+}
+.kit-card-body {
+  padding: 22px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kit-card-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.kit-card-name-text {
+  font-family: "Geist", sans-serif;
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+}
+.kit-card-price {
+  font-family: "Geist Mono", monospace;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.kit-card-tag {
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--ink-soft);
+  line-height: 1.25;
+}
+.kit-card-feats {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kit-card-feats li {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--ink);
+  padding: 6px 0;
+  border-top: 0.5px solid var(--hair-soft);
+}
+.kit-card-feats li:first-child { border-top: 0; padding-top: 12px; }
+.f-label {
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.kit-card-cta {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 0.5px solid var(--hair-soft);
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.kit-card-cta svg { transition: transform 0.2s; }
+.kit-card:hover .kit-card-cta svg { transform: translateX(4px); }
+
+/* Comparison table */
+.compare {
+  margin-top: 32px;
+}
+.compare-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 18px;
+  padding: 0 4px;
+}
+.compare-head h3 {
+  font-family: "Geist", sans-serif;
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  margin: 0;
+  white-space: nowrap;
+}
+.compare-grid {
+  background: var(--bg-card);
+  border: 0.5px solid var(--hair-soft);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.compare-row {
+  display: grid;
+  grid-template-columns: 160px 1fr 1fr 1fr;
+  border-bottom: 0.5px solid var(--hair-soft);
+}
+.compare-row:last-child { border-bottom: 0; }
+.compare-row-head {
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+}
+.compare-row-head .compare-cell {
+  padding: 16px 20px;
+  font-family: "Geist", sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+.compare-cell {
+  padding: 14px 20px;
+  font-size: 13.5px;
+  color: var(--ink);
+  border-right: 0.5px solid var(--hair-soft);
+  display: flex;
+  align-items: center;
+}
+.compare-cell:last-child { border-right: 0; }
+.compare-label {
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+/* Testimonials */
+.testimonials {
+  margin-top: 32px;
+}
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.testimonial {
+  margin: 0;
+  padding: 28px 26px 22px;
+  background: var(--bg-card);
+  border: 0.5px solid var(--hair-soft);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.testimonial blockquote {
+  margin: 0;
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.testimonial figcaption {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 0.5px solid var(--hair-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.testimonial-name {
+  font-family: "Geist", sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--ink);
+}
+.testimonial-kit {
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
